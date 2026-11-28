@@ -3,7 +3,7 @@
 This is the credential seam that keeps Chat + copilot reaching api.hanzo.ai instead of
 502-ing on the browser's HS256 session token. The invariants pinned here:
 
-  * a symmetric HS256 hanzo.id session token is NEVER forwarded (the gateway rejects it —
+  * a symmetric HS256 IAM session token is NEVER forwarded (the gateway rejects it —
     "unsupported signing method: HS256");
   * a secret sk-/hk-/rk- key is refused outright (never leaves the server, never in page
     source);
@@ -40,7 +40,7 @@ def test_forwardable_bearer_is_fail_closed():
     assert G.forwardable_bearer(_Req("Bearer " + es)) == "Bearer " + es
     assert G.forwardable_bearer(_Req("Bearer " + ps)) == "Bearer " + ps
     assert G.forwardable_bearer(_Req("Bearer " + ed)) == "Bearer " + ed
-    # the HS256 hanzo.id session token — REFUSED (this is the 502 the fix closes)
+    # the HS256 IAM session token — REFUSED (this is the 502 the fix closes)
     assert G.forwardable_bearer(_Req("Bearer " + hs)) == ""
     # publishable key — allowed
     assert G.forwardable_bearer(_Req("Bearer pk-publishable")) == "Bearer pk-publishable"

@@ -53,7 +53,7 @@ jobs:
               | jq -r '.accessToken // empty' || true)
           fi
           if [ -z "$kms_tok" ] && [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
-            id_tok=$(curl -fsS "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://hanzo.id" \
+            id_tok=$(curl -fsS "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://hanzo.ai" \
               -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" | jq -r '.value // empty' || true)
             [ -z "$id_tok" ] || echo "::add-mask::$id_tok"
             if [ -n "$id_tok" ]; then
@@ -153,7 +153,7 @@ jobs:
               | jq -r '.accessToken // empty' || true)
           fi
           if [ -z "$kms_tok" ] && [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
-            id_tok=$(curl -fsS "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://hanzo.id" \
+            id_tok=$(curl -fsS "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://hanzo.ai" \
               -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" | jq -r '.value // empty' || true)
             [ -z "$id_tok" ] || echo "::add-mask::$id_tok"
             if [ -n "$id_tok" ]; then
@@ -253,7 +253,7 @@ jobs:
               | jq -r '.accessToken // empty' || true)
           fi
           if [ -z "$kms_tok" ] && [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
-            id_tok=$(curl -fsS "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://hanzo.id" \
+            id_tok=$(curl -fsS "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://hanzo.ai" \
               -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" | jq -r '.value // empty' || true)
             [ -z "$id_tok" ] || echo "::add-mask::$id_tok"
             if [ -n "$id_tok" ]; then

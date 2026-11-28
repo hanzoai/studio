@@ -104,7 +104,7 @@ def _session(request: web.Request) -> dict:
         "orgs": orgs,
         "project": project,
         "projects": _projects(org),
-        "iam_url": _cfg("iam_url", "STUDIO_IAM_URL", "https://hanzo.id"),
+        "iam_url": _cfg("iam_url", "STUDIO_IAM_URL", "https://hanzo.ai"),
         "console_url": _cfg("console_url", "STUDIO_CONSOLE_URL", "https://console.hanzo.ai"),
     }
 
@@ -116,7 +116,7 @@ def _is_https(request: web.Request) -> bool:
 def add_session_routes(routes: web.RouteTableDef, server) -> None:
     """Register the session / identity endpoints on the app route table."""
 
-    iam_url = _cfg("iam_url", "STUDIO_IAM_URL", "https://hanzo.id").rstrip("/")
+    iam_url = _cfg("iam_url", "STUDIO_IAM_URL", "https://hanzo.ai").rstrip("/")
 
     @routes.get("/v1/session")
     async def get_session(request):

@@ -156,7 +156,7 @@ def _resolve_target(request) -> tuple[str, str, str]:
 
     The bearer is chosen by the ONE fail-closed gateway allowlist (``gateway_auth``): a
     server-side key first, else the caller's own token ONLY when the gateway can verify it
-    (a publishable ``pk-`` key or an asymmetric/JWKS JWT). A symmetric HS256 hanzo.id
+    (a publishable ``pk-`` key or an asymmetric/JWKS JWT). A symmetric HS256 IAM
     session token is NEVER forwarded — the gateway rejects it ("unsupported signing method:
     HS256"), which was the 502 that made Chat show a raw error. ``token`` is the bare value
     (no ``Bearer `` prefix) since ``_post_chat`` adds it; "" when none is usable."""

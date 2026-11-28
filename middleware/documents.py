@@ -21,7 +21,7 @@ DRY, one source of truth per concern:
                           not consulted.
                        2. else the caller's own token, forwarded ONLY when it is
                           gateway-verifiable: a JWKS/asymmetric-signed JWT (RS/ES/PS/EdDSA)
-                          or a publishable ``pk-`` key. A symmetric HS256 hanzo.id *session*
+                          or a publishable ``pk-`` key. A symmetric HS256 IAM *session*
                           token is NEVER forwarded (the gateway rejects it: "unsupported
                           signing method: HS256"), nor is any secret ``sk-``/``hk-`` key.
                      On any gateway error the route degrades to the form — honest, never blank.

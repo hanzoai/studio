@@ -14,7 +14,7 @@ was asked for (``account`` is the org or starts with "<org>/"); an answer for an
 account raises :class:`Mismatch` and is never returned.
 
 Env:
-    STUDIO_IAM_URL            IAM base (via --iam-url; default https://hanzo.id)
+    STUDIO_IAM_URL            IAM base (via --iam-url; default https://hanzo.ai)
     STUDIO_IAM_CLIENT_ID      the IAM application (default hanzo-studio)
     STUDIO_IAM_CLIENT_SECRET  its secret (KMS); unset = no service identity
     STUDIO_COMMERCE_URL       commerce API base (default https://api.hanzo.ai)
@@ -53,7 +53,7 @@ async def token(session: aiohttp.ClientSession) -> str:
         secret = os.environ.get("STUDIO_IAM_CLIENT_SECRET", "")
         if not secret:
             raise Error("STUDIO_IAM_CLIENT_SECRET is unset: no service identity")
-        iam = _cfg("iam_url", "STUDIO_IAM_URL", "https://hanzo.id").rstrip("/")
+        iam = _cfg("iam_url", "STUDIO_IAM_URL", "https://hanzo.ai").rstrip("/")
         async with session.post(
             f"{iam}/v1/iam/oauth/token",
             data={"grant_type": "client_credentials"},

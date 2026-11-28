@@ -305,7 +305,7 @@ def _with_active_org(user: dict, active_org_cookie: str | None) -> dict:
     return {**user, "org_id": resolved}
 
 
-def verify_jwt(token: str, key, issuer: str, audience: "str | list[str] | None") -> dict | None:
+def verify_jwt(token: str, key, issuer: "str | list[str]", audience: "str | list[str] | None") -> dict | None:
     """
     Pure JWT verification: signature (via the resolved JWKS key), exp, iss and
     aud. Returns normalized user info or None if the token is invalid. No I/O.
@@ -319,16 +319,18 @@ def verify_jwt(token: str, key, issuer: str, audience: "str | list[str] | None")
     not change who can act as which org.
     """
     import jwt
+    accepted_issuers = (issuer,) if isinstance(issuer, str) else tuple(issuer)
     try:
         claims = jwt.decode(
             token,
             key,
             algorithms=_ALGS,
             audience=audience,
-            issuer=issuer,
-            options={"require": ["exp", "iss"], "verify_aud": bool(audience)},
+            options={"require": ["exp", "iss"], "verify_aud": bool(audience), "verify_iss": False},
         )
     except jwt.InvalidTokenError:
+        return None
+    if claims.get("iss") not in accepted_issuers:
         return None
     return _claims_to_user(claims)
 
@@ -340,11 +342,23 @@ def create_iam_auth_middleware(iam_url: str, localhost_bypass: bool = True):
     Config is read from the environment (KMS-sourced in cloud):
       STUDIO_IAM_CLIENT_ID     OAuth client_id / expected audience (default hanzo-studio)
       STUDIO_IAM_CLIENT_SECRET confidential-client secret for the code exchange
-      STUDIO_IAM_ISSUER        expected iss (default = iam_url, e.g. https://hanzo.id)
+      STUDIO_IAM_ISSUER        expected iss (default = iam_url, e.g. https://hanzo.ai)
     """
     iam_url = iam_url.rstrip("/")
+    # Canonicalize legacy hanzo.id IAM base URLs onto https://hanzo.ai so
+    # OIDC authorize redirects and JWKS fetches never emit hanzo.id.
+    if iam_url == "https://hanzo.id":
+        iam_url = "https://hanzo.ai"
     client_id = os.environ.get("STUDIO_IAM_CLIENT_ID", "hanzo-studio")
-    issuer = os.environ.get("STUDIO_IAM_ISSUER", iam_url)
+    env_issuer = os.environ.get("STUDIO_IAM_ISSUER", "").strip()
+    if env_issuer:
+        issuer: "str | list[str]" = [i.strip() for i in env_issuer.split(",") if i.strip()] if "," in env_issuer else env_issuer
+    elif iam_url == "https://hanzo.ai":
+        # Passive legacy issuer acceptance: accept both canonical https://hanzo.ai
+        # and legacy https://hanzo.id tokens while only emitting https://hanzo.ai.
+        issuer = ["https://hanzo.ai", "https://hanzo.id"]
+    else:
+        issuer = iam_url
     # Accept the studio client_id plus any other first-party audiences (comma-
     # separated STUDIO_IAM_ALLOWED_AUDIENCES). Lets a Hanzo user token minted for
     # the console / desktop / CLI authorize an org-scoped upload here without a

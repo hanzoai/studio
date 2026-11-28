@@ -1,7 +1,7 @@
 """Gateway auth — the ONE fail-closed allowlist for handing a browser-edge bearer to
 the Hanzo AI gateway (api.hanzo.ai/v1/chat/completions).
 
-The problem it closes: the browser session is a *symmetric* HS256 hanzo.id token. The
+The problem it closes: the browser session is a *symmetric* HS256 IAM token. The
 gateway verifies bearers against JWKS and refuses HS256 ("unsupported signing method:
 HS256") — so forwarding the raw session token produces a 502, not a chat. Secret keys
 (``sk-``/``hk-``/``rk-``) must never leave the server, and a publishable ``pk-`` key is
@@ -58,7 +58,7 @@ def forwardable_bearer(request) -> str:
     browser session cookie), then applies the strict allowlist:
       * a publishable ``pk-`` key — allowed;
       * a JWT — allowed ONLY when asymmetric/JWKS-verifiable (RS/ES/PS/EdDSA); a symmetric
-        HS256 hanzo.id session token is refused (the gateway rejects it, so forwarding it
+        HS256 IAM session token is refused (the gateway rejects it, so forwarding it
         only produces log noise and a 502);
       * a secret ``sk-``/``hk-``/``rk-`` key — refused outright.
     So a secret can never reach the gateway from the browser edge and none is in page

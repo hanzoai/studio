@@ -450,7 +450,7 @@ authoring model: the composition IS the source, stored verbatim.
   it, fail-closed, in order: (1) a **server-side gateway key** (`STUDIO_DOC_TOKEN`→
   `STUDIO_COPILOT_TOKEN`→`STUDIO_COMMERCE_TOKEN`); (2) else the caller's own token, forwarded
   ONLY when gateway-verifiable — a publishable `pk-` key or an asymmetric/JWKS JWT
-  (RS/ES/PS/EdDSA). A symmetric **HS256 hanzo.id session token is NEVER forwarded** (the
+  (RS/ES/PS/EdDSA). A symmetric **HS256 IAM session token is NEVER forwarded** (the
   gateway rejects it: "unsupported signing method: HS256"), nor any secret `sk-`/`hk-` key.
   Model = `STUDIO_DOC_MODEL`→`STUDIO_CHAT_MODEL`→`enso` (matches window.HZ.model).
 - **UI** (`middleware/studio_home.html`, vanilla JS, monochrome/Zen): a **📄 Documents**
@@ -524,7 +524,7 @@ reach the gateway. Both were fixed here.
   allowlist for handing a browser-edge bearer to api.hanzo.ai. `ai_bearer(request,
   server_env=…)` = a server key first (never in page source), else the caller's own token
   ONLY when the gateway can verify it — a publishable `pk-` key or an asymmetric/JWKS JWT
-  (RS/ES/PS/EdDSA). A symmetric **HS256 hanzo.id session token is NEVER forwarded** (the
+  (RS/ES/PS/EdDSA). A symmetric **HS256 IAM session token is NEVER forwarded** (the
   gateway rejects it → "unsupported signing method: HS256" → the old 502), nor any secret
   `sk-`/`hk-`/`rk-` key. `copilot.py._resolve_target` now uses it
   (`_SERVER_TOKEN_ENV=(STUDIO_COPILOT_TOKEN, STUDIO_COMMERCE_TOKEN)`), so the editor-ops

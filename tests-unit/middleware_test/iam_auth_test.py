@@ -16,7 +16,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 from middleware import iam_auth_middleware as m
 
-ISS = "https://hanzo.id"
+ISS = "https://hanzo.ai"
 AUD = "hanzo-studio"
 
 
@@ -54,6 +54,15 @@ def test_valid_token_extracts_org(keys):
     assert user["name"] == "Alice"
     assert user["email"] == "alice@acme.com"
     assert user["avatar"] == "https://cdn/x.png"
+
+
+def test_passive_legacy_issuer_list_accepted(keys):
+    """Canonical hanzo.ai and legacy hanzo.id tokens both verify when issuer list includes both."""
+    priv, pub = keys
+    issuers = ["https://hanzo.ai", "https://hanzo.id"]
+    assert m.verify_jwt(_token(priv, iss="https://hanzo.ai"), pub, issuers, AUD)["org_id"] == "acme"
+    assert m.verify_jwt(_token(priv, iss="https://hanzo.id"), pub, issuers, AUD)["org_id"] == "acme"
+    assert m.verify_jwt(_token(priv, iss="https://evil.example"), pub, issuers, AUD) is None
 
 
 def test_organization_claim_fallback(keys):
@@ -165,7 +174,7 @@ def test_login_path_is_public():
 
 
 def test_middleware_exposes_login_and_callback_handlers():
-    mw = m.create_iam_auth_middleware("https://hanzo.id/")
+    mw = m.create_iam_auth_middleware("https://hanzo.ai/")
     assert callable(getattr(mw, "handle_login", None))
     assert callable(getattr(mw, "handle_callback", None))
 
@@ -176,7 +185,7 @@ def test_handle_login_unauthenticated_starts_oidc_code_flow():
     import asyncio
     from aiohttp.test_utils import make_mocked_request
 
-    mw = m.create_iam_auth_middleware("https://hanzo.id")
+    mw = m.create_iam_auth_middleware("https://hanzo.ai")
     req = make_mocked_request(
         "GET", "/login",
         headers={"X-Forwarded-Proto": "https", "X-Forwarded-Host": "studio.hanzo.ai"},
@@ -184,12 +193,24 @@ def test_handle_login_unauthenticated_starts_oidc_code_flow():
     resp = asyncio.run(mw.handle_login(req))
     assert resp.status == 302
     loc = resp.headers["Location"]
-    assert loc.startswith("https://hanzo.id/v1/iam/oauth/authorize?")
+    assert loc.startswith("https://hanzo.ai/v1/iam/oauth/authorize?")
     assert "client_id=hanzo-studio" in loc
     # aiohttp returns the Location header URL-decoded; the wire value is %-encoded.
     assert "redirect_uri=https://studio.hanzo.ai/callback" in loc
     # The pending-login state cookie is set so /callback can verify PKCE + CSRF.
     assert m._STATE_COOKIE in resp.cookies
+
+
+def test_handle_login_canonicalizes_legacy_hanzo_id_to_hanzo_ai():
+    """Even if a legacy caller passes https://hanzo.id, /login redirects to https://hanzo.ai."""
+    mw = m.create_iam_auth_middleware("https://hanzo.id")
+    req = make_mocked_request(
+        "GET", "/login",
+        headers={"X-Forwarded-Proto": "https", "X-Forwarded-Host": "studio.hanzo.ai"},
+    )
+    resp = asyncio.run(mw.handle_login(req))
+    assert resp.status == 302
+    assert resp.headers["Location"].startswith("https://hanzo.ai/v1/iam/oauth/authorize?")
 
 
 def test_handle_login_returns_to_app_root_not_the_login_path():
@@ -198,7 +219,7 @@ def test_handle_login_returns_to_app_root_not_the_login_path():
     import asyncio
     from aiohttp.test_utils import make_mocked_request
 
-    mw = m.create_iam_auth_middleware("https://hanzo.id")
+    mw = m.create_iam_auth_middleware("https://hanzo.ai")
     req = make_mocked_request(
         "GET", "/login",
         headers={"X-Forwarded-Proto": "https", "X-Forwarded-Host": "studio.hanzo.ai"},
@@ -216,7 +237,7 @@ def _gate(headers):
     """Run the auth middleware for an unauthenticated GET /studio with the given
     request headers; return the response. localhost_bypass is off so the token
     gate actually runs (prod sits behind the ingress, never loopback)."""
-    mw = m.create_iam_auth_middleware("https://hanzo.id", localhost_bypass=False)
+    mw = m.create_iam_auth_middleware("https://hanzo.ai", localhost_bypass=False)
 
     async def _ok(_request):
         return web.Response(text="ok")
@@ -306,7 +327,7 @@ def test_safe_next_predicate():
 def test_handle_login_honors_next_param():
     """A redirect from the auth gate carries ?next=/studio; login must return the
     user there after the OIDC round trip (the signed state proves the target)."""
-    mw = m.create_iam_auth_middleware("https://hanzo.id")
+    mw = m.create_iam_auth_middleware("https://hanzo.ai")
     req = make_mocked_request(
         "GET", "/login?" + urlencode({"next": "/studio"}),
         headers={"X-Forwarded-Proto": "https", "X-Forwarded-Host": "studio.hanzo.ai"},
@@ -320,7 +341,7 @@ def test_handle_login_honors_next_param():
 def test_handle_login_rejects_open_redirect_next():
     """An off-origin, protocol-relative or self-referential next is dropped to
     '/', closing the open-redirect and login-loop vectors."""
-    mw = m.create_iam_auth_middleware("https://hanzo.id")
+    mw = m.create_iam_auth_middleware("https://hanzo.ai")
     for bad in ("//evil.example/x", "https://evil.example", "/login"):
         req = make_mocked_request(
             "GET", "/login?" + urlencode({"next": bad}),

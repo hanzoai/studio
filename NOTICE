@@ -38,7 +38,7 @@ Modifications made in this fork (DEVIATIONS)
   designer's day-to-day use.
 
 - Deployment/integration middleware for Hanzo infrastructure (IAM auth via
-  hanzo.id, commerce/billing, metrics), wired through environment variables and
+  hanzo.ai, commerce/billing, metrics), wired through environment variables and
   the Dockerfile.
 
 Third-party components retain their own upstream copyrights and licenses.

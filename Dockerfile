@@ -128,8 +128,8 @@ EXPOSE 8188
 
 # Default: listen on all interfaces, CPU mode
 # Environment variables:
-#   STUDIO_ENABLE_IAM_AUTH=1      - Enable IAM auth via hanzo.id
-#   STUDIO_IAM_URL=https://hanzo.id
+#   STUDIO_ENABLE_IAM_AUTH=1      - Enable IAM auth via hanzo.ai
+#   STUDIO_IAM_URL=https://hanzo.ai
 #   STUDIO_NO_LOCALHOST_BYPASS=1  - Require auth even for localhost
 #   STUDIO_MULTI_TENANT=1         - Per-org storage isolation
 #   STUDIO_ORG_ID=default-org     - Default org ID
