@@ -220,6 +220,30 @@ Install the dependencies by opening your terminal inside the Hanzo Studio folder
 
 After this you should have everything installed and can proceed to running Hanzo Studio.
 
+### CPU-Only & Local Test Verification
+
+To install, boot, and verify Hanzo Studio locally without a GPU:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt -r tests-unit/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+python main.py --listen 127.0.0.1 --port 8188 --cpu
+```
+
+Verify the health and readiness endpoints in another terminal:
+
+```bash
+curl -sf http://127.0.0.1:8188/health
+curl -sf http://127.0.0.1:8188/ready
+```
+
+Run the unit and API smoke test suite:
+
+```bash
+pytest tests-unit/prompt_server_test/ tests-unit/execution_test/ tests-unit/server_test/ -q
+```
+
 ### Others:
 
 #### Apple Mac silicon

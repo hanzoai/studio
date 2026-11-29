@@ -154,6 +154,21 @@ except:
 
 if args.cpu:
     cpu_state = CPUState.CPU
+elif (
+    not directml_enabled
+    and cpu_state == CPUState.GPU
+    and not xpu_available
+    and not npu_available
+    and not mlu_available
+    and not ixuca_available
+):
+    try:
+        cuda_available = torch.cuda.is_available()
+    except Exception:
+        cuda_available = False
+    if not cuda_available:
+        logging.warning("No CUDA GPU detected; automatically enabling CPU mode.")
+        cpu_state = CPUState.CPU
 
 def is_intel_xpu():
     global cpu_state
