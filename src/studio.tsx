@@ -31,20 +31,6 @@ const DOT = { making: 'running', done: 'done', failed: 'error' } as const
 function Pane() {
   const host = useHost()
   const r = route(host.path)
-  if (!host.person) {
-    return (
-      <YStack flex={1} items="center" justify="center" gap="$3" p="$5">
-        <SizableText color="$soft">Sign in to create.</SizableText>
-        {host.signIn ? (
-          <XStack render="button" onPress={() => host.signIn?.()} px="$4" height={36} items="center" rounded={999} bg="$ink" cursor="pointer">
-            <SizableText size="$2" color="$background">
-              Sign in
-            </SizableText>
-          </XStack>
-        ) : null}
-      </YStack>
-    )
-  }
   if (r.kind === 'library') return <Library />
   if (r.kind === 'explore') return <Explore />
   if (r.kind === 'activity') return <Activity />
@@ -90,7 +76,7 @@ function Rail() {
               email: host.person.email,
               onSignOut: host.signOut,
             }
-          : { name: 'Sign in', onPress: () => host.signIn?.() }
+          : { name: 'Log in / Sign up', sub: 'Guest · Local & Free AI', onPress: () => host.signIn?.() }
       }
       collapsed={collapsed}
       onCollapse={setCollapsed}

@@ -84,9 +84,11 @@ function App() {
     }
   })
 
-  // Signed out on any address but the callback: to hanzo.ai and back.
+  // Signed out with ?signin explicitly requested: to hanzo.ai and back.
+  // Otherwise allow immediate logged-out usage (Continue without login).
   useEffect(() => {
-    if (!signed && at !== '/auth/callback' && !leaving) {
+    const q = new URLSearchParams(window.location.search)
+    if (!signed && at !== '/auth/callback' && q.has('signin') && !leaving) {
       leaving = true
       void enter()
     }
@@ -146,13 +148,6 @@ function App() {
           go(back, true)
         }}
       />
-    )
-  }
-  if (!signed) {
-    return (
-      <YStack flex={1} items="center" justify="center">
-        <SizableText color="$soft">Signing you in…</SizableText>
-      </YStack>
     )
   }
   return <Studio host={host} />

@@ -116,7 +116,7 @@ export function useChats(w: Wire): { rows: Listed[]; error: string } {
   useEffect(() => {
     const l = () => bump((n) => n + 1)
     rowListeners.add(l)
-    if (w.token()) void reloadChats(w)
+    void reloadChats(w)
     return () => {
       rowListeners.delete(l)
     }

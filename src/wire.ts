@@ -166,7 +166,8 @@ export async function complete(
   heard: (text: string) => void,
   signal?: AbortSignal,
 ): Promise<Said> {
-  const res = await fetch(`${w.api}/v1/chat/completions`, {
+  const endpoint = w.token() ? '/v1/chat/completions' : '/v1/chat/public'
+  const res = await fetch(`${w.api}${endpoint}`, {
     method: 'POST',
     headers: headers(w, { 'Content-Type': 'application/json', Accept: 'text/event-stream' }),
     body: JSON.stringify({ ...body, stream: true }),
@@ -236,7 +237,8 @@ export async function complete(
 
 /** A JSON answer from a model, asked for by schema: what a generator (a type system, a deck's words) is made of. */
 export async function structured<T>(w: Wire, model: string, system: string, user: string, schema: object, signal?: AbortSignal): Promise<T> {
-  const out = await ask<{ choices?: { message?: { content?: string } }[] }>(w, 'api', '/v1/chat/completions', {
+  const endpoint = w.token() ? '/v1/chat/completions' : '/v1/chat/public'
+  const out = await ask<{ choices?: { message?: { content?: string } }[] }>(w, 'api', endpoint, {
     body: {
       model,
       messages: [
